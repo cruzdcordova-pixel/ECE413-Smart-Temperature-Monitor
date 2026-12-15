@@ -81,8 +81,12 @@ Resources:
       AllowedOAuthFlowsUserPoolClient: true
       AllowedOAuthFlows: [code]
       AllowedOAuthScopes: [openid, email]
-      CallbackURLs: ['http://localhost:5500/']
-      LogoutURLs: ['http://localhost:5500/']
+      CallbackURLs:
+        - 'http://localhost:5500/'
+        - 'https://cruzdcordova-pixel.github.io/ECE413-Smart-Temperature-Monitor/'
+      LogoutURLs:
+        - 'http://localhost:5500/'
+        - 'https://cruzdcordova-pixel.github.io/ECE413-Smart-Temperature-Monitor/'
   UserPoolDomain:
     Type: AWS::Cognito::UserPoolDomain
     Properties:
@@ -92,10 +96,14 @@ Resources:
   Api:
     Type: AWS::Serverless::HttpApi
     Properties:
+      
       CorsConfiguration:
-        AllowOrigins: ['http://localhost:5500']
+        AllowOrigins:
+          - 'http://localhost:5500'
+          - 'https://cruzdcordova-pixel.github.io'
         AllowHeaders: ['authorization', 'content-type']
         AllowMethods: [GET, POST, OPTIONS]
+
       Auth:
         DefaultAuthorizer: CognitoAuthorizer
         Authorizers:
