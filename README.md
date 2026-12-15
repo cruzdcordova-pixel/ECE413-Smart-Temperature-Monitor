@@ -136,7 +136,6 @@ Both physical nodes were tested for live temperature/humidity telemetry, Manual 
 - **5-Minute Project Pitch:** [Watch on YouTube](https://youtu.be/2fJcnCM_auc)
 - **Final Project Demonstration (15–20 Minutes):** [Watch on YouTube](https://youtu.be/GCWr3VC57ms)
 
-Make sure the video links are accessible to the instructor without a separate permission request. The physical devices and cloud services should remain available as required by the assignment.
 
 ## Team contributions
 
