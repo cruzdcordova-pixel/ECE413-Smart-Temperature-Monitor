@@ -1,0 +1,12 @@
+{
+  "name": "ece413-remote-control-lambda",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Cognito-protected readings, registration, and AWS IoT commands for ECE 413",
+  "main": "index.js",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.800.0",
+    "@aws-sdk/lib-dynamodb": "^3.800.0",
+    "@aws-sdk/client-iot-data-plane": "^3.800.0"
+  }
+}

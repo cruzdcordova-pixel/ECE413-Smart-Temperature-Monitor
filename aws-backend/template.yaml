@@ -1,0 +1,154 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: ECE413 two-node backend with Cognito-protected device commands
+Parameters:
+  CognitoDomainPrefix:
+    Type: String
+    Description: Globally unique lowercase prefix for Cognito hosted login
+    AllowedPattern: '[a-z0-9][a-z0-9-]{2,62}'
+  IotDataEndpoint:
+    Type: String
+    Description: AWS IoT Core data-ATS endpoint hostname (from aws iot describe-endpoint)
+    AllowedPattern: '[a-zA-Z0-9.-]+'
+Resources:
+  ReadingsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: deviceId, AttributeType: S}
+        - {AttributeName: receivedAt, AttributeType: N}
+      KeySchema:
+        - {AttributeName: deviceId, KeyType: HASH}
+        - {AttributeName: receivedAt, KeyType: RANGE}
+  DevicesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: userId, AttributeType: S}
+        - {AttributeName: deviceId, AttributeType: S}
+      KeySchema:
+        - {AttributeName: userId, KeyType: HASH}
+        - {AttributeName: deviceId, KeyType: RANGE}
+  IoTRuleRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: iot.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: WriteReadings
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !GetAtt ReadingsTable.Arn
+  TelemetryRule:
+    Type: AWS::IoT::TopicRule
+    Properties:
+      TopicRulePayload:
+        RuleDisabled: false
+        AwsIotSqlVersion: '2016-03-23'
+        Sql: "SELECT *, timestamp() AS receivedAt FROM 'ece413/telemetry'"
+        Actions:
+          - DynamoDBv2:
+              RoleArn: !GetAtt IoTRuleRole.Arn
+              PutItem: {TableName: !Ref ReadingsTable}
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      SupportedIdentityProviders: [COGNITO]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email]
+      CallbackURLs: ['http://localhost:5500/']
+      LogoutURLs: ['http://localhost:5500/']
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Ref CognitoDomainPrefix
+      ManagedLoginVersion: 1  # classic hosted UI, no branding prerequisite
+      UserPoolId: !Ref UserPool
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ['http://localhost:5500']
+        AllowHeaders: ['authorization', 'content-type']
+        AllowMethods: [GET, POST, OPTIONS]
+      Auth:
+        DefaultAuthorizer: CognitoAuthorizer
+        Authorizers:
+          CognitoAuthorizer:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}'
+              audience: [!Ref UserPoolClient]
+  AppFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: index.handler
+      Runtime: nodejs22.x
+      Timeout: 10
+      MemorySize: 128
+      Environment:
+        Variables:
+          DEVICES_TABLE: !Ref DevicesTable
+          READINGS_TABLE: !Ref ReadingsTable
+          IOT_DATA_ENDPOINT: !Ref IotDataEndpoint
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref DevicesTable}
+        - DynamoDBReadPolicy: {TableName: !Ref ReadingsTable}
+        - Statement:
+            - Effect: Allow
+              Action: iot:Publish
+              Resource: !Sub 'arn:${AWS::Partition}:iot:${AWS::Region}:${AWS::AccountId}:topic/ece413/commands/*'
+      Events:
+        GetDevices:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: GET, Path: /devices}
+        AddDevice:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: /devices}
+        GetReading:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: GET, Path: /readings}
+        SendCommand:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: '/devices/{deviceId}/commands'}
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
+  CognitoDomain:
+    Value: !Sub 'https://${CognitoDomainPrefix}.auth.${AWS::Region}.amazoncognito.com'
+  CognitoClientId:
+    Value: !Ref UserPoolClient
+  CognitoUserPoolId:
+    Value: !Ref UserPool
+  TelemetryTopic:
+    Value: ece413/telemetry
+  CommandTopicPrefix:
+    Value: ece413/commands
+  ReadingsTableName:
+    Value: !Ref ReadingsTable

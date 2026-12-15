@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECE 413 · Smart Temperature Monitor</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Smart Temperature Monitor</h1>
+        
+        <nav aria-label="Page navigation"><a href="#dashboard">Dashboard</a><a href="#project">Project</a><a href="#references">References</a></nav>
+      </div>
+    </header>
+    <section class="card">
+      <h2>Account</h2>
+      <p id="login-status">Not signed in</p>
+      <button id="login-button" type="button">Sign up / Log in</button>
+      <button id="logout-button" type="button" hidden>Log out</button>
+    </section>
+    <section id="dashboard" class="card" hidden>
+      <h2>Registered sensor nodes</h2>
+      <p class="hint">Readings and LED states are reported by the physical devices. Control requests may take several seconds as the gateway alternates between nodes.</p>
+      <form id="register-form">
+        <div><label for="device-id">Device ID</label><input id="device-id" required value="NODE-002" pattern="[A-Za-z0-9_-]{3,40}" maxlength="40"></div>
+        <button type="submit">Register node</button>
+      </form>
+      <p id="message" role="status" aria-live="polite"></p>
+      <div id="device-list"></div>
+    </section>
+    <section id="project" class="card">
+      <h2>About this project</h2>
+      <p>Two nRF52840 nodes measure temperature and humidity with SHT31 sensors and automatically control their onboard LEDs. An ESP32-S3 relays readings and device commands through AWS IoT Core; a Cognito-protected dashboard lets registered users monitor and control each node.</p>
+      
+
+<h3>System Architecture</h3>
+
+<div class="system-architecture">
+  <h4>Sensor Data Flow</h4>
+  <p>
+    <strong>NODE-001 + NODE-002</strong> (nRF52840 + SHT31)
+    &rarr; Bluetooth Low Energy (BLE)
+    &rarr; ESP32-S3 Gateway
+    &rarr; AWS IoT Core (MQTT over TLS)
+    &rarr; AWS IoT Rule
+    &rarr; DynamoDB
+    &rarr; AWS Lambda
+    &rarr; API Gateway
+    &rarr; Web Dashboard
+  </p>
+
+  <h4>Remote Control Flow</h4>
+  <p>
+    <strong>Web Dashboard</strong>
+    &rarr; Cognito-authenticated API Gateway
+    &rarr; AWS Lambda
+    &rarr; AWS IoT Core
+    &rarr; ESP32-S3 Gateway
+    &rarr; BLE
+    &rarr; Selected nRF52840 Node
+  </p>
+
+  <p>
+    Each node independently measures temperature and humidity
+    and automatically controls its onboard LED using configurable
+    temperature thresholds. Users can switch between Automatic
+    and Manual modes, control the LEDs, and adjust thresholds
+    through the dashboard. Updated device states are reported
+    back to AWS for confirmation.
+  </p>
+</div>
+
+
+<h3>Project Team</h3>
+<p>ECE 413 — University of Arizona, Fall 2026</p>
+
+<ul>
+  <li><strong>Team Member 1:</strong> Abdullah Alazri — Hardware development, Programming review, Presentation</li>
+  <li><strong>Team Member 2:</strong> Abdulwahab Alwohaib — Hardware troubleshooting, Program debugging, Scripts</li>
+  <li><strong>Team Member 3:</strong> Cruz Cordova — Hardware setup, Programming development, Presentation</li>
+</ul>
+
+    </section>
+    
+<section id="references" class="card">
+  <h2>References and Third-Party Resources</h2>
+
+  <h3>Embedded Systems and Libraries</h3>
+  <ul>
+    <li><a href="https://learn.adafruit.com/bluefruit-nrf52-feather-learning-guide" target="_blank" rel="noopener">Adafruit Bluefruit nRF52</a></li>
+    <li><a href="https://github.com/espressif/arduino-esp32" target="_blank" rel="noopener">Espressif Arduino-ESP32</a></li>
+    <li><a href="https://github.com/knolleary/pubsubclient" target="_blank" rel="noopener">PubSubClient MQTT Library</a></li>
+    <li><a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/system/freertos_idf.html" target="_blank" rel="noopener">ESP-IDF FreeRTOS</a></li>
+  </ul>
+
+  <h3>AWS Cloud Services</h3>
+  <ul>
+    <li><a href="https://docs.aws.amazon.com/iot/" target="_blank" rel="noopener">AWS IoT Core</a></li>
+    <li><a href="https://docs.aws.amazon.com/amazondynamodb/" target="_blank" rel="noopener">Amazon DynamoDB</a></li>
+    <li><a href="https://docs.aws.amazon.com/lambda/" target="_blank" rel="noopener">AWS Lambda</a></li>
+    <li><a href="https://docs.aws.amazon.com/apigateway/" target="_blank" rel="noopener">Amazon API Gateway</a></li>
+    <li><a href="https://docs.aws.amazon.com/cognito/" target="_blank" rel="noopener">Amazon Cognito</a></li>
+    <li><a href="https://github.com/aws/aws-sdk-js-v3" target="_blank" rel="noopener">AWS SDK for JavaScript v3</a></li>
+  </ul>
+
+  <h3>AI Assistance</h3>
+  <p>
+    ChatGPT (OpenAI) was used to assist with code development,
+    debugging, troubleshooting, and documentation.
+    The team independently tested the implemented features
+    and verified system operation using physical hardware,
+    AWS services, and the web dashboard.
+  </p>
+</section>
+
+    <footer><small>Data is retrieved from AWS DynamoDB through authenticated API Gateway and Lambda endpoints.</small></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,150 @@
+/* Preserve the original ECE 413 responsive blue/white dashboard style. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f7fb; color: #18263a; font-family: Arial, sans-serif; line-height: 1.5; }
+main { max-width: 880px; margin: auto; padding: 18px; }
+h1 { font-size: 1.6rem; margin-bottom: 0; }
+header p, footer, .hint, .meta { color: #556174; }
+nav { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+a { color: #194fab; }
+.card { background: white; border: 1px solid #d9dfeb; border-radius: 10px; padding: 18px; margin: 18px 0; }
+button, input { font-size: 1rem; padding: 10px 12px; border-radius: 6px; }
+button { cursor: pointer; border: none; background: #194fab; color: white; }
+button:hover { background: #103a81; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+input { width: 100%; border: 1px solid #9facbe; }
+label { display: block; margin-bottom: 5px; font-weight: 600; }
+form { display: grid; gap: 9px; }
+.sensor { border-top: 1px solid #d9dfeb; padding-top: 12px; margin-top: 18px; }
+.stats { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.stat { background: #eff3fb; border-radius: 6px; padding: 14px; }
+.value { font-size: 1.4rem; font-weight: bold; }
+.controls { background: #fafbfe; border: 1px solid #e0e7f2; border-radius: 8px; padding: 14px; margin-top: 12px; }
+.controls h4 { margin: 4px 0 10px; }
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+.threshold-form { display: grid; gap: 10px; }
+.status { min-height: 24px; color: #194fab; }
+.error { color: #ad2222; }
+.success { color: #16643c; }
+@media (min-width: 600px) {
+  h1 { font-size: 2rem; }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  #register-form { grid-template-columns: 1fr auto; align-items: end; }
+  .threshold-form { grid-template-columns: 1fr 1fr auto; align-items: end; }
+}
+
+
+/* Final dashboard appearance improvements */
+
+main {
+  max-width: 960px;
+  padding: 24px 20px 48px;
+}
+
+.card {
+  border-radius: 12px;
+  box-shadow: 0 3px 14px rgba(24, 38, 58, 0.06);
+}
+
+.card h2 {
+  margin-top: 0;
+  color: #173b73;
+}
+
+.sensor {
+  margin-top: 24px;
+  padding-top: 20px;
+}
+
+.sensor h3 {
+  color: #194fab;
+  margin-bottom: 14px;
+}
+
+.stat {
+  border: 1px solid #e1e8f4;
+  border-radius: 8px;
+}
+
+.controls {
+  border-radius: 10px;
+  background: #f8faff;
+}
+
+button {
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid #80aaff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 599px) {
+  main {
+    padding: 14px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+}
+
+
+/* System Architecture section */
+
+.system-architecture {
+  margin: 16px 0 24px;
+  padding: 18px;
+  background: #f8faff;
+  border: 1px solid #dce5f3;
+  border-radius: 10px;
+}
+
+.system-architecture h4 {
+  color: #194fab;
+  margin: 12px 0 8px;
+  font-size: 1rem;
+}
+
+.system-architecture p {
+  background: #ffffff;
+  border: 1px solid #e1e8f4;
+  border-left: 4px solid #194fab;
+  border-radius: 6px;
+  padding: 14px;
+  margin: 8px 0 18px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.system-architecture p:last-child {
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  margin-bottom: 0;
+  color: #556174;
+  line-height: 1.6;
+}
+
+@media (max-width: 599px) {
+  .system-architecture {
+    padding: 12px;
+  }
+
+  .system-architecture p {
+    padding: 12px;
+  }
+}
+
+
+/* englarge NODE-001 and NODE-002 headings */
+.sensor h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #194fab;
+  margin-top: 4px;
+  margin-bottom: 16px;
+}
