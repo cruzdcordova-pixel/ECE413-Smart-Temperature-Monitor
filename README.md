@@ -130,11 +130,11 @@ Use `false` for LED OFF. Threshold values must be 10–40 °C, in steps of 0.5 �
 
 Both physical nodes were tested for live temperature/humidity telemetry, Manual mode, LED ON/OFF, return to Automatic mode, remote threshold updates, temperature-triggered LED ON and OFF, and restoration of the default thresholds. The public GitHub Pages site was verified for Cognito login, display of both devices, and a device-confirmed mode command to NODE-001. Responsive layouts were visually inspected at desktop, phone, and tablet widths.
 
-## Presentation and project documentation
 
-- **Five-minute pitch video:** [ADD PUBLIC OR INSTRUCTOR-ACCESSIBLE VIDEO LINK]
-- **Implementation demonstration video (15–20 minutes):** [ADD PUBLIC OR INSTRUCTOR-ACCESSIBLE VIDEO LINK]
-- **Final project documentation/report:** [ADD REPORT PATH OR ACCESSIBLE LINK WHEN READY]
+## Presentation Videos
+
+- **5-Minute Project Pitch:** [Watch on YouTube](https://youtu.be/2fJcnCM_auc)
+- **Final Project Demonstration (15–20 Minutes):** [Watch on YouTube](https://youtu.be/GCWr3VC57ms)
 
 Make sure the video links are accessible to the instructor without a separate permission request. The physical devices and cloud services should remain available as required by the assignment.
 
